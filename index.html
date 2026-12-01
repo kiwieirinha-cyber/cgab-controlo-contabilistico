@@ -1,1 +1,412 @@
 
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CGAB | Controlo Contabilístico</title>
+<style>
+:root {
+  --navy:#17365d;
+  --blue:#2878c8;
+  --bg:#f4f7fb;
+  --white:#fff;
+  --text:#243247;
+  --muted:#7b8798;
+  --border:#e5eaf1;
+  --green:#23845b;
+  --orange:#c47a16;
+  --red:#c44747;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+.layout {display:flex;min-height:100vh}
+.sidebar {
+  width:245px;
+  background:var(--navy);
+  color:white;
+  padding:25px 15px;
+  flex-shrink:0;
+}
+.logo {font-size:27px;font-weight:bold;padding:5px 12px}
+.logo small {
+  display:block;font-size:10px;letter-spacing:2px;
+  color:#b9cbe0;margin-top:5px
+}
+.menu-title {
+  color:#aebfd3;font-size:10px;font-weight:bold;
+  margin:38px 12px 12px;letter-spacing:1px
+}
+.nav {
+  display:block;width:100%;text-align:left;
+  padding:14px 13px;border:0;border-radius:7px;
+  background:transparent;color:#e5edf7;
+  font-size:14px;cursor:pointer;margin:4px 0;
+}
+.nav:hover,.nav.active {background:#294d76;color:white}
+.main {flex:1;min-width:0}
+.topbar {
+  height:72px;background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px;
+}
+.topbar strong {color:var(--navy);font-size:16px}
+.topbar span {font-size:13px;color:var(--muted)}
+.content {padding:30px;max-width:1500px;margin:auto}
+.page-title {font-size:25px;color:var(--navy);margin:0 0 7px}
+.subtitle {font-size:13px;color:var(--muted);margin-bottom:25px}
+.cards {
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:16px;margin-bottom:25px
+}
+.card {
+  background:white;border:1px solid var(--border);
+  border-radius:11px;padding:20px;
+}
+.card-label {
+  font-size:11px;color:var(--muted);font-weight:bold;
+  text-transform:uppercase
+}
+.card-value {font-size:30px;font-weight:bold;margin-top:12px;color:var(--navy)}
+.card-value.blue {color:var(--blue)}
+.card-value.orange {color:var(--orange)}
+.card-value.red {color:var(--red)}
+.panel {
+  background:white;border:1px solid var(--border);
+  border-radius:11px;padding:20px;margin-bottom:20px;
+}
+.panel h3 {margin:0 0 18px;font-size:16px;color:var(--navy)}
+.progress {
+  height:10px;background:#edf1f6;border-radius:10px;overflow:hidden;
+  margin-top:14px
+}
+.progress div {height:100%;background:var(--blue);width:0%}
+table {width:100%;border-collapse:collapse;font-size:13px}
+th {
+  background:#f5f8fc;text-align:left;color:#66758a;
+  font-size:11px;text-transform:uppercase;padding:13px 10px
+}
+td {padding:13px 10px;border-bottom:1px solid var(--border)}
+tr:last-child td {border-bottom:0}
+.status {
+  display:inline-block;padding:5px 9px;border-radius:20px;
+  font-size:11px;font-weight:bold;background:#fff2dc;color:var(--orange)
+}
+.status.done {background:#e5f5ed;color:var(--green)}
+.status.late {background:#fdeaea;color:var(--red)}
+.btn {
+  background:var(--blue);color:white;border:0;border-radius:7px;
+  padding:10px 15px;cursor:pointer;font-size:13px;font-weight:bold
+}
+.btn:hover {opacity:.88}
+.btn.secondary {background:#edf3fa;color:var(--navy)}
+.btn.danger {background:#faeaea;color:var(--red)}
+.toolbar {
+  display:flex;gap:10px;align-items:center;
+  justify-content:space-between;margin-bottom:16px;flex-wrap:wrap
+}
+input,select {
+  padding:10px;border:1px solid var(--border);
+  border-radius:7px;background:white;color:var(--text);
+  font-size:13px;max-width:100%
+}
+.toolbar input {min-width:210px}
+.form-grid {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid label {font-size:12px;color:var(--muted)}
+.form-grid input,.form-grid select {width:100%;margin-top:6px}
+.form-grid .full {grid-column:1/-1}
+.modal {
+  position:fixed;inset:0;background:#152b4566;
+  display:none;align-items:center;justify-content:center;padding:15px;
+  z-index:10
+}
+.modal.open {display:flex}
+.modal-box {
+  background:white;border-radius:12px;padding:25px;
+  width:100%;max-width:480px;max-height:90vh;overflow:auto
+}
+.modal-box h3 {margin-top:0;color:var(--navy)}
+.modal-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.empty {text-align:center;padding:30px;color:var(--muted)}
+.hidden {display:none!important}
+.footer {font-size:11px;color:var(--muted);padding:15px 0}
+@media(max-width:900px) {
+  .sidebar {width:190px}
+  .cards {grid-template-columns:repeat(2,1fr)}
+  .content {padding:20px}
+}
+@media(max-width:600px) {
+  .layout {display:block}
+  .sidebar {width:100%;padding:12px}
+  .logo {font-size:21px}
+  .menu-title {display:none}
+  .nav {display:inline-block;width:auto;padding:10px}
+  .topbar {padding:0 15px;height:55px}
+  .content {padding:15px}
+  .cards {grid-template-columns:repeat(2,1fr);gap:9px}
+  .card {padding:13px}
+  .card-value {font-size:24px}
+  .table-wrap {overflow-x:auto}
+  table {min-width:650px}
+  .form-grid {grid-template-columns:1fr}
+  .form-grid .full {grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">CGAB
+    <small>CONTROLO CONTABILÍSTICO</small>
+  </div>
+  <div class="menu-title">GESTÃO DO GABINETE</div>
+  <button class="nav active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+  <button class="nav" data-page="empresas">▣ &nbsp; Empresas</button>
+  <button class="nav" data-page="mensal">☷ &nbsp; Controlo mensal</button>
+  <button class="nav" data-page="calendario">▤ &nbsp; Calendário fiscal</button>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <strong>CGAB | Gestão do Gabinete</strong>
+    <span id="today"></span>
+  </header>
+  <div class="content" id="content"></div>
+</main>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="modal-title">Nova empresa</h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn" id="save-modal">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const today = new Date();
+const fmt = d => new Date(d+"T12:00:00").toLocaleDateString("pt-PT");
+
+let companies = JSON.parse(localStorage.getItem("cgab_companies") || "[]");
+let tasks = JSON.parse(localStorage.getItem("cgab_tasks") || "[]");
+let obligations = JSON.parse(localStorage.getItem("cgab_obligations") || "[]");
+
+function save() {
+  localStorage.setItem("cgab_companies",JSON.stringify(companies));
+  localStorage.setItem("cgab_tasks",JSON.stringify(tasks));
+  localStorage.setItem("cgab_obligations",JSON.stringify(obligations));
+}
+function id() {return Date.now().toString()+Math.random().toString(16).slice(2)}
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function setPage(page) {
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if(page==="dashboard") dashboard();
+  if(page==="empresas") empresaPage();
+  if(page==="mensal") monthlyPage();
+  if(page==="calendario") calendarPage();
+}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
+$("#today").textContent=today.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+function title(t,sub) {
+  return `<h1 class="page-title">${t}</h1><div class="subtitle">${sub}</div>`;
+}
+function card(label,value,cls="") {
+  return `<div class="card"><div class="card-label">${label}</div><div class="card-value ${cls}">${value}</div></div>`;
+}
+function status(s,due) {
+  if(s==="Concluído" || s==="Cumprida") return `<span class="status done">${s}</span>`;
+  if(due && due<today.toISOString().slice(0,10)) return `<span class="status late">Em atraso</span>`;
+  return `<span class="status">Pendente</span>`;
+}
+function dashboard() {
+  const month=today.getMonth()+1,year=today.getFullYear();
+  const mt=tasks.filter(t=>t.month===month&&t.year===year);
+  const done=mt.filter(t=>t.status==="Concluído").length;
+  const late=mt.filter(t=>t.status!=="Concluído"&&t.due<today.toISOString().slice(0,10)).length;
+  const pending=mt.length-done;
+  const pct=mt.length?Math.round(done/mt.length*100):0;
+  const upcoming=obligations.filter(o=>o.status!=="Cumprida").sort((a,b)=>a.due.localeCompare(b.due)).slice(0,6);
+  $("#content").innerHTML=title("Dashboard","Visão geral do trabalho do gabinete")+
+  `<div class="cards">
+    ${card("Empresas ativas",companies.length)}
+    ${card("Tarefas do mês",mt.length,"blue")}
+    ${card("Por concluir",pending,"orange")}
+    ${card("Tarefas em atraso",late,"red")}
+  </div>
+  <div class="panel">
+    <h3>Progresso mensal</h3>
+    <strong>${pct}% concluído</strong>
+    <span style="float:right;color:#7b8798;font-size:12px">${done} de ${mt.length} tarefas</span>
+    <div class="progress"><div style="width:${pct}%"></div></div>
+  </div>
+  <div class="panel">
+    <h3>Próximas obrigações fiscais</h3>
+    ${upcoming.length?`<div class="table-wrap"><table>
+    <thead><tr><th>Prazo</th><th>Empresa</th><th>Obrigação</th><th>Estado</th></tr></thead>
+    <tbody>${upcoming.map(o=>`<tr><td>${fmt(o.due)}</td><td>${esc(companyName(o.company))}</td><td>${esc(o.title)}</td><td>${status(o.status,o.due)}</td></tr>`).join("")}</tbody>
+    </table></div>`:`<div class="empty">Ainda não existem obrigações registadas.</div>`}
+  </div>`;
+}
+function companyName(cid) {
+  if(!cid) return "Todas as empresas";
+  return companies.find(c=>c.id===cid)?.name || "Empresa não encontrada";
+}
+function empresaPage() {
+  $("#content").innerHTML=title("Empresas","Gestão das entidades do gabinete")+
+  `<div class="toolbar">
+    <input id="company-search" placeholder="Pesquisar empresa ou NIF..." oninput="filterCompanies()">
+    <button class="btn" onclick="companyModal()">+ Nova empresa</button>
+  </div>
+  <div class="panel table-wrap">
+    <table><thead><tr><th>Empresa</th><th>NIF</th><th>IVA</th><th>Trabalhadores</th><th>Ações</th></tr></thead>
+    <tbody id="company-rows"></tbody></table>
+  </div>`;
+  renderCompanies();
+}
+function renderCompanies(query="") {
+  const list=companies.filter(c=>(c.name+" "+c.nif).toLowerCase().includes(query.toLowerCase()));
+  $("#company-rows").innerHTML=list.length?list.map(c=>`<tr>
+    <td><strong>${esc(c.name)}</strong></td><td>${esc(c.nif)}</td>
+    <td>${esc(c.iva)}</td><td>${esc(c.employees)}</td>
+    <td><button class="btn secondary" onclick="companyModal('${c.id}')">Editar</button>
+    <button class="btn danger" onclick="deleteCompany('${c.id}')">Desativar</button></td>
+  </tr>`).join(""):`<tr><td colspan="5" class="empty">Não existem empresas registadas.</td></tr>`;
+}
+function filterCompanies(){renderCompanies($("#company-search").value)}
+function companyModal(cid=null) {
+  const c=companies.find(x=>x.id===cid)||{};
+  $("#modal-title").textContent=cid?"Editar empresa":"Nova empresa";
+  $("#modal-body").innerHTML=`<div class="form-grid">
+    <label class="full">Nome / Firma<input id="f-name" value="${esc(c.name||"")}" required></label>
+    <label>NIF<input id="f-nif" maxlength="9" value="${esc(c.nif||"")}"></label>
+    <label>Periodicidade IVA<select id="f-iva">
+      ${["Mensal","Trimestral","Isento / Não aplicável"].map(x=>`<option ${c.iva===x?"selected":""}>${x}</option>`).join("")}
+    </select></label>
+    <label>Regime contabilístico<select id="f-regime">
+      ${["Organizada","Simplificada","Outro"].map(x=>`<option ${c.regime===x?"selected":""}>${x}</option>`).join("")}
+    </select></label>
+    <label>N.º trabalhadores<input id="f-workers" type="number" min="0" value="${esc(c.employees??0)}"></label>
+  </div>`;
+  $("#modal").classList.add("open");
+  $("#save-modal").onclick=()=>{
+    const name=$("#f-name").value.trim();
+    if(!name){alert("Indica o nome da empresa.");return}
+    const data={id:cid||id(),name,nif:$("#f-nif").value.trim(),iva:$("#f-iva").value,regime:$("#f-regime").value,employees:Number($("#f-workers").value)||0};
+    if(cid) companies=companies.map(x=>x.id===cid?data:x);
+    else companies.push(data);
+    save();closeModal();empresaPage();
+  };
+}
+function deleteCompany(cid) {
+  if(!confirm("Queres desativar esta empresa? As tarefas e obrigações existentes serão mantidas."))return;
+  companies=companies.filter(c=>c.id!==cid);save();empresaPage();
+}
+function closeModal(){$("#modal").classList.remove("open")}
+
+const taskTemplates=[
+  ["Receção de documentos",5],
+  ["Classificação de documentos",10],
+  ["Lançamentos contabilísticos",15],
+  ["Reconciliação bancária",18],
+  ["Conferência de contas",20],
+  ["Processamento salarial",25],
+  ["Declaração de remunerações",10],
+  ["Verificação de IVA",15],
+  ["Fecho mensal",28]
+];
+function ensureTasks(year,month) {
+  companies.forEach(c=>taskTemplates.forEach(([name,day])=>{
+    if(!tasks.some(t=>t.company===c.id&&t.year===year&&t.month===month&&t.title===name)){
+      const last=new Date(year,month,0).getDate();
+      tasks.push({id:id(),company:c.id,year,month,title:name,
+        due:`${year}-${String(month).padStart(2,"0")}-${String(Math.min(day,last)).padStart(2,"0")}`,
+        status:"Pendente"});
+    }
+  }));
+  save();
+}
+function monthlyPage() {
+  const m=today.getMonth()+1,y=today.getFullYear();
+  $("#content").innerHTML=title("Controlo mensal","Acompanhamento das tarefas contabilísticas")+
+  `<div class="toolbar">
+    <div><select id="month">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===m?"selected":""}>${new Date(2026,i,1).toLocaleDateString("pt-PT",{month:"long"})}</option>`).join("")}</select>
+    <input id="year" type="number" value="${y}" style="width:95px">
+    <select id="company-filter"><option value="">Todas as empresas</option>${companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+    <button class="btn" onclick="renderTasks()">Consultar</button></div>
+  </div>
+  <div class="panel table-wrap">
+    <table><thead><tr><th>Prazo interno</th><th>Empresa</th><th>Tarefa</th><th>Estado</th><th>Ação</th></tr></thead>
+    <tbody id="task-rows"></tbody></table>
+  </div>`;
+  ensureTasks(y,m);renderTasks();
+}
+function renderTasks() {
+  const month=Number($("#month").value),year=Number($("#year").value),company=$("#company-filter").value;
+  ensureTasks(year,month);
+  const list=tasks.filter(t=>t.month===month&&t.year===year&&(!company||t.company===company)).sort((a,b)=>a.due.localeCompare(b.due));
+  $("#task-rows").innerHTML=list.length?list.map(t=>`<tr>
+    <td>${fmt(t.due)}</td><td>${esc(companyName(t.company))}</td><td>${esc(t.title)}</td>
+    <td>${status(t.status,t.due)}</td>
+    <td><button class="btn ${t.status==="Concluído"?"secondary":""}" onclick="toggleTask('${t.id}')">${t.status==="Concluído"?"Reabrir":"Concluir"}</button></td>
+  </tr>`).join(""):`<tr><td colspan="5" class="empty">Não existem tarefas para este período.</td></tr>`;
+}
+function toggleTask(tid) {
+  const t=tasks.find(x=>x.id===tid);
+  t.status=t.status==="Concluído"?"Pendente":"Concluído";
+  save();renderTasks();
+}
+function calendarPage() {
+  $("#content").innerHTML=title("Calendário fiscal","Registo e acompanhamento de obrigações fiscais")+
+  `<div class="toolbar"><span style="color:#7b8798;font-size:13px">Regista os prazos aplicáveis a cada empresa.</span>
+  <button class="btn" onclick="obligationModal()">+ Nova obrigação</button></div>
+  <div class="panel table-wrap"><table><thead><tr><th>Prazo</th><th>Empresa</th><th>Obrigação</th><th>Estado</th><th>Ação</th></tr></thead>
+  <tbody id="obligation-rows"></tbody></table></div>`;
+  renderObligations();
+}
+function renderObligations() {
+  const list=[...obligations].sort((a,b)=>a.due.localeCompare(b.due));
+  $("#obligation-rows").innerHTML=list.length?list.map(o=>`<tr>
+  <td>${fmt(o.due)}</td><td>${esc(companyName(o.company))}</td><td>${esc(o.title)}</td>
+  <td>${status(o.status,o.due)}</td><td><button class="btn ${o.status==="Cumprida"?"secondary":""}" onclick="toggleObligation('${o.id}')">${o.status==="Cumprida"?"Reabrir":"Cumprida"}</button></td>
+  </tr>`).join(""):`<tr><td colspan="5" class="empty">Ainda não existem obrigações registadas.</td></tr>`;
+}
+function toggleObligation(oid) {
+  const o=obligations.find(x=>x.id===oid);
+  o.status=o.status==="Cumprida"?"Pendente":"Cumprida";
+  save();renderObligations();
+}
+function obligationModal() {
+  $("#modal-title").textContent="Nova obrigação fiscal";
+  $("#modal-body").innerHTML=`<div class="form-grid">
+  <label class="full">Empresa<select id="o-company"><option value="">Todas as empresas</option>${companies.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label>
+  <label class="full">Obrigação<input id="o-title" placeholder="Ex.: Declaração periódica de IVA"></label>
+  <label class="full">Data do prazo<input id="o-date" type="date"></label>
+  </div>`;
+  $("#modal").classList.add("open");
+  $("#save-modal").onclick=()=>{
+    const title=$("#o-title").value.trim(),due=$("#o-date").value;
+    if(!title||!due){alert("Preenche a obrigação e o prazo.");return}
+    obligations.push({id:id(),company:$("#o-company").value,title,due,status:"Pendente"});
+    save();closeModal();calendarPage();
+  };
+}
+dashboard();
+</script>
+</body>
+</html>
+
